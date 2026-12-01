@@ -1,0 +1,14 @@
+allowBuilds:
+  tesseract.js: false
+
+nodeLinker: hoisted
+
+supportedArchitectures:
+  os:
+    - current
+    - linux
+  cpu:
+    - current
+    - x64
+  libc:
+    - glibc

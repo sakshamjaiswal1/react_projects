@@ -1,0 +1,7 @@
+node_modules/
+.portfolio-jobs/
+dist/
+.netlify/
+.env
+.env.*
+!.env.example
