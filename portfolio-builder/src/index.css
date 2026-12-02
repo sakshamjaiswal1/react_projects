@@ -127,11 +127,11 @@ input[aria-invalid=true] { border-color: #a12242; }
 :root { --ui-ink: #261d3d; --ui-accent: #5836a4; --ui-border: #e2dbee; }
 body { background: radial-gradient(ellipse at 5% 0%, #e9defb, transparent 42rem), #f3f0f7; }
 .masthead { background: linear-gradient(115deg, #221836, #352452 70%, #482c69); }
-.brand, .preview-title { display: flex; align-items: center; gap: .75rem; }
+.preview-title { display: flex; align-items: center; gap: .75rem; }
 .draft-status { display: flex; flex-wrap: wrap; gap: .3rem .6rem; color: #e3d6fa; font-size: .73rem; }
 .draft-status:not(:empty) { margin-top: .35rem; }
 .draft-status span { display: inline-flex; align-items: center; gap: .25rem; }
-.brand-mark { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; flex: none; background: #d9c8fd; color: #332053; border-radius: .85rem; }
+.brand-wordmark { display: block; width: clamp(8.5rem, 22vw, 11rem); max-width: 100%; height: auto; border-radius: .45rem; }
 .editor, .preview { box-shadow: 0 .65rem 2.25rem #36215012; }
 .editor section[hidden] { display: none; }
 .editor-progress { display: grid; gap: .4rem; padding: .85rem 1.15rem; border-bottom: 1px solid var(--ui-border); color: var(--ui-accent); scroll-margin-top: 1rem; }
