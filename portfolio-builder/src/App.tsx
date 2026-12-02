@@ -230,7 +230,6 @@ export default function App() {
     setImportMessage('')
     setIncomplete(false)
     setConfirmation(null)
-    let name = profile.name
     let fetchedName = ''
     let bio = ''
     let imported = false
@@ -249,7 +248,6 @@ export default function App() {
           const details = await response.json()
           if (details.available) {
             fetchedName = typeof details.name === 'string' ? details.name.trim() : ''
-            name = fetchedName || name
             bio = typeof details.bio === 'string' ? details.bio : ''
             const assetUrl = (value: string) => value.startsWith('/api/profile?media=') ? new URL(value, window.location.origin).href : ''
             work = Array.isArray(details.work) ? (details.work as Media[]).flatMap((item) => {
@@ -264,7 +262,7 @@ export default function App() {
             address = typeof details.address === 'string' ? details.address : ''
             booking = typeof details.booking === 'string' ? details.booking : ''
             const avatarUrl = typeof details.avatar === 'string' ? assetUrl(details.avatar) : ''
-            if (avatarUrl) avatar = { id: 'profile-avatar', kind: 'image', src: avatarUrl, title: name + ' profile photo' }
+            if (avatarUrl) avatar = { id: 'profile-avatar', kind: 'image', src: avatarUrl, title: 'Profile photo' }
             imported = true
           }
         }
@@ -272,12 +270,12 @@ export default function App() {
     } catch {
       // The URL still works as a starting point when the public metadata is unavailable.
     }
-    const design = suggestDesign(name, [bio, ...work.map((item) => item.title)].join(' '))
+    const design = suggestDesign(fetchedName || profile.name, [bio, ...work.map((item) => item.title)].join(' '))
     const importedPhone = parseContactPhone(phone)
-    setPortfolio((current) => ({ ...current, name, headline: name, bio, avatar, heroId: undefined, hiddenIds: undefined, link: profile.link, design, style: undefined,
+    setPortfolio((current) => ({ ...current, name: fetchedName, headline: '', bio, avatar, heroId: undefined, hiddenIds: undefined, link: profile.link, design, style: undefined,
       phone: importedPhone?.country ? importedPhone.nationalNumber : phone, phoneCountry: importedPhone?.country, email, address, booking, resume: undefined,
       work: [...work, ...current.work.filter((item) => item.src.startsWith('data:') || item.videoProvider)] }))
-    setAutoFilled({ name: Boolean(fetchedName), headline: Boolean(fetchedName), bio: Boolean(bio.trim()),
+    setAutoFilled({ name: Boolean(fetchedName), bio: Boolean(bio.trim()),
       link: imported, phone: Boolean(phone), email: Boolean(email), address: Boolean(address), booking: Boolean(booking) })
     setAutoCaptions(new Set(work.map((item) => item.id)))
     if (!imported || !fetchedName || !bio.trim() || !avatar || !work.length || skipped) {
@@ -287,7 +285,7 @@ export default function App() {
     } else {
       setEditing(false)
       setWorkspaceView('edit')
-      setConfirmation({ name, count: work.length })
+      setConfirmation({ name: fetchedName, count: work.length })
     }
     setImporting(false)
   }

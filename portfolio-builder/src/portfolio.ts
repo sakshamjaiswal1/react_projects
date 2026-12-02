@@ -81,7 +81,7 @@ export type Style = {
 }
 
 export type Design = keyof typeof designs
-export type Media = { id: string; kind: 'image' | 'video' | 'text'; src: string; title: string; poster?: string; href?: string; isReel?: boolean; context?: string; videoProvider?: 'YouTube' | 'Google Drive' }
+export type Media = { id: string; kind: 'image' | 'video' | 'text'; src: string; title: string; poster?: string; pdfPage?: number; href?: string; isReel?: boolean; context?: string; videoProvider?: 'YouTube' | 'Google Drive' }
 export const resumeSections = { skills: 'Skills', experience: 'Experience', education: 'Education', projects: 'Projects' } as const
 export type ResumeSection = keyof typeof resumeSections
 export type Portfolio = {
@@ -213,6 +213,35 @@ const topics: Partial<Record<Design, { title: string; match: RegExp }[]>> = {
   ],
 }
 
+function isPdfArtwork(media: Media) {
+  return media.kind === 'image' && (Boolean(media.pdfPage) || /^PDF image \d+$/.test(media.title))
+}
+
+function renderPdfAbout(text: string) {
+  const paragraphs: string[] = []
+  const entries: { label: string; description: string }[] = []
+  for (const block of text.split(/\r?\n\s*\r?\n/)) {
+    let paragraph = ''
+    let entry: (typeof entries)[number] | undefined
+    for (const line of block.split(/\r?\n/).map((part) => part.trim()).filter(Boolean)) {
+      const labeled = /^([\p{L}][\p{L}\p{N} &'’/()-]{1,47}):\s*(.*)$/u.exec(line)
+      if (labeled) {
+        entry = { label: labeled[1], description: labeled[2] }
+        entries.push(entry)
+      } else if (entry) {
+        entry.description = [entry.description, line].filter(Boolean).join(' ')
+      } else {
+        paragraph = [paragraph, line].filter(Boolean).join(' ')
+      }
+    }
+    if (paragraph) paragraphs.push(paragraph)
+  }
+  const notes = entries.filter(({ description }) => description)
+  return `${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
+    ${notes.length ? `<dl class="about-notes">${notes.map(({ label, description }) =>
+      `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(description)}</dd></div>`).join('')}</dl>` : ''}`
+}
+
 function renderMedia(media: Media) {
   if (media.videoProvider) {
     const video = linkedVideo(media.href ?? '')
@@ -223,7 +252,7 @@ function renderMedia(media: Media) {
   const source = escapeHtml(media.src)
   const title = escapeHtml(media.title)
   return media.kind === 'image'
-    ? `<img src="${source}" alt="" loading="lazy">`
+    ? `<img src="${source}" alt="${isPdfArtwork(media) ? title : ''}" loading="lazy">`
     : `<video src="${source}"${media.poster ? ` poster="${escapeHtml(media.poster)}"` : ''} controls muted playsinline loop preload="none" aria-label="${title}"></video>`
 }
 
@@ -286,14 +315,14 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
   const body = style.body ?? theme.body
   const fontQuery = [...new Set([display, body])].sort().map((font) => 'family=' + encodeURIComponent(font).replace(/%20/g, '+')).join('&amp;')
   const classes = [portfolio.design, 'work-' + (style.gallery ?? 'layout'), 'corners-' + (style.corners ?? 'layout'), 'work-fit-' + (style.fit ?? 'contain'), sample ? 'sample-preview' : ''].filter(Boolean).join(' ')
-  const name = escapeHtml(sample ? 'Marlow Studio' : portfolio.name.trim())
-  const headline = escapeHtml(sample ? 'Design for everyday life' : portfolio.headline.trim() || portfolio.name.trim())
-  const bio = escapeHtml(portfolio.bio.trim())
+  const name = escapeHtml(portfolio.name.trim() || 'Title')
+  const headline = escapeHtml(portfolio.headline.trim() || 'Heading')
+  const bio = portfolio.bio.trim()
   const link = websiteLink(portfolio.link)
   const work = portfolio.work.filter((media) => !portfolio.hiddenIds?.includes(media.id))
   const selectedHero = work.find((media) => media.id === portfolio.heroId && media.kind === 'image')
-  const hero = selectedHero ?? portfolio.logo ?? portfolio.avatar ?? work.find((media) => media.kind === 'image' && !media.isReel)
-    ?? work.find((media) => media.kind === 'image' || media.poster)
+  const hero = selectedHero ?? portfolio.logo ?? portfolio.avatar ?? work.find((media) => media.kind === 'image' && !media.isReel && !isPdfArtwork(media))
+    ?? work.find((media) => !isPdfArtwork(media) && (media.kind === 'image' || media.poster))
   const heroSource = hero?.kind === 'video' ? hero.poster : hero?.src
   const labels = {
     athlete: { work: 'Photo journal', motion: 'In motion', contact: 'Get in touch', enquiry: 'Partnerships and enquiries' },
@@ -317,6 +346,8 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
       ? `<a class="action" href="mailto:${encodeURIComponent(email).replace('%40', '@')}">Email ${escapeHtml(email)}</a>` : '',
   ].filter(Boolean).join('')
   const photos = work.filter((item) => !item.isReel && item.kind !== 'video')
+  const pdfPages = photos.filter(isPdfArtwork)
+  const otherPhotos = photos.filter((item) => !isPdfArtwork(item))
   const clips = work.filter((item) => item.isReel || item.kind === 'video')
   const categoryLinks = Object.values(topics).flat().flatMap(({ title, match }) => {
     const example = work.find((item) => match.test(item.context ?? item.title))
@@ -328,6 +359,10 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
   }).join('')
   const focus = categoryLinks ? `<section id="focus" class="section"><h2>Explore by topic</h2><div class="categories">${categoryLinks}</div></section>` : ''
   const cards = (items: Media[]) => items.map((media) => {
+    if (isPdfArtwork(media)) {
+      const caption = /^PDF (?:page|image) \d+$/.test(media.title) ? '' : media.title.trim()
+      return `<figure>${renderMedia(media)}${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ''}</figure>`
+    }
     const original = media.videoProvider ? '' : publicLink(media.href ?? '')
     return `<figure><div class="frame">${renderMedia(media)}</div><figcaption>
       ${media.kind === 'text' ? '' : escapeHtml(media.title)}${original ? `<a href="${escapeHtml(original)}" target="_blank" rel="noopener noreferrer">View original ↗</a>` : ''}
@@ -348,9 +383,12 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
     ${heroActions.length ? `<div class="actions">${heroActions.map(({ target, text }, index) => `<a class="action${index === 0 ? ' primary' : ''}" href="#${target}">${text} ↓</a>`).join('')}</div>` : ''}</div>` : ''
   const gallery = sample ? `<section id="work" class="section"><h2>Selected projects</h2><div class="work sample-work">
     ${sampleProjects.map((item) => `<figure><div class="sample-art ${item.className}" aria-hidden="true">${item.artwork}</div><figcaption><strong>${item.title}</strong><span>${item.detail}</span></figcaption></figure>`).join('')}
-    </div></section>` : photos.length ? `<section id="work" class="section"><h2>${labels.work}</h2><div class="work">${cards(photos)}</div></section>` : ''
-  const aboutText = sample ? 'Marlow Studio is an independent design practice working with small businesses. The studio builds brand identities and websites shaped by the people behind them.' : bio
-  const about = aboutText ? `<section id="about" class="section"><h2>About</h2><p>${aboutText}</p></section>` : ''
+    </div></section>` : photos.length ? `<section id="work" class="section"><h2>${labels.work}</h2>${pdfPages.length ? `<div class="pdf-pages">${cards(pdfPages)}</div>` : ''}
+    ${otherPhotos.length ? `<div class="work">${cards(otherPhotos)}</div>` : ''}</section>` : ''
+  const aboutText = sample ? 'An independent design practice working with small businesses. The studio builds brand identities and websites shaped by the people behind them.' : bio
+  const isPdfPortfolio = portfolio.work.some(isPdfArtwork)
+  const aboutContent = isPdfPortfolio ? renderPdfAbout(aboutText) : `<p>${escapeHtml(aboutText)}</p>`
+  const about = aboutText ? `<section id="about" class="section${isPdfPortfolio ? ' pdf-about' : ''}"><h2>About</h2>${aboutContent}</section>` : ''
   const serviceText = siteTypeFor(portfolio) === 'business' ? portfolio.businessServices?.trim() : ''
   const services = serviceText ? `<section id="services" class="section"><h2>Services</h2><p>${escapeHtml(serviceText)}</p></section>` : ''
   const resume = (Object.keys(resumeSections) as ResumeSection[]).flatMap((key) => {
@@ -383,10 +421,10 @@ h1,h2{font-family:var(--display);font-weight:400;line-height:1.06;margin:0;overf
 p{max-width:58ch;white-space:pre-line;overflow-wrap:anywhere}a{color:var(--link);text-underline-offset:.2em}a:focus-visible,video:focus-visible{outline:2px solid var(--link);outline-offset:4px}
 section{padding-bottom:3rem}.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
 figure{margin:0;background:var(--panel);overflow:hidden}figure :is(img,video){display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}figure video{aspect-ratio:9/16;max-height:65svh}figcaption{padding:.85rem;overflow-wrap:anywhere}
-.nursery .hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:1.25rem}.nursery .hero .logo{max-width:min(100%,13rem)}.nursery .work{grid-template-columns:1fr}.nursery figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;border-radius:1rem}
+.nursery .hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:1.25rem}.nursery .hero .logo{max-width:min(100%,13rem)}.nursery .work{grid-template-columns:1fr}.nursery .work figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;border-radius:1rem}
 .athlete h1,.athlete h2{text-transform:uppercase;color:var(--link)}.athlete figure{border-top:3px solid var(--accent)}
-.studio figure:nth-child(even){margin-top:2rem}
-@media(max-width:680px){.hero,.work{grid-template-columns:1fr;gap:1.25rem}.studio figure:nth-child(even){margin-top:0}.nursery figure{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.studio .work figure:nth-child(even){margin-top:2rem}
+@media(max-width:680px){.hero,.work{grid-template-columns:1fr;gap:1.25rem}.studio .work figure:nth-child(even){margin-top:0}.nursery .work figure{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 header,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--text) 25%,transparent)}
 header strong{font-family:var(--display);font-size:1.25rem}nav,.actions{display:flex;gap:.75rem 1.15rem;flex-wrap:wrap;align-items:center}
 nav a{font-size:.85rem;font-weight:650;text-decoration:none}.hero-art a{display:block}.hero img{display:block}.hero .logo img{max-height:14rem}
@@ -480,6 +518,16 @@ footer{padding:2rem 0;border-top:1px solid color-mix(in srgb,var(--text) 25%,tra
   .actions{gap:.5rem}
   .contact-panel{padding-inline:.85rem}
 }
+.pdf-pages{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(.375rem,1vw,.75rem);margin:clamp(1rem,3vw,2rem) auto 0;max-width:64rem}
+.pdf-pages > figure{display:block;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+.pdf-pages img{display:block;width:100%;height:auto;aspect-ratio:auto;border-radius:clamp(.35rem,1vw,.75rem)}
+.pdf-pages figcaption{padding:.55rem 0 0;border:0;text-align:center}
+.pdf-about{text-align:center}
+.pdf-about > p{max-width:62ch;margin:1.25rem auto 0;font-size:clamp(1rem,2vw,1.18rem)}
+.about-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:clamp(1.25rem,4vw,2.5rem) auto 0;max-width:64rem;text-align:start}
+.about-notes > div{padding:clamp(.9rem,2.4vw,1.5rem);background:color-mix(in srgb,var(--panel) 55%,var(--bg));border-radius:.75rem;overflow-wrap:anywhere}
+.about-notes dt{font-weight:700}.about-notes dd{margin:.35rem 0 0}
+@media(max-width:600px){.about-notes{grid-template-columns:minmax(0,1fr)}}
 ${sample ? `
 .sample-preview{color:color-mix(in srgb,var(--text) 82%,var(--bg))}
 .sample-preview .hero{padding-block:clamp(2rem,6vw,4.5rem)}
@@ -495,19 +543,20 @@ ${sample ? `
 .sample-work figcaption span{display:block;margin-top:.25rem;font-size:.83rem}
 @media(max-width:550px){.sample-preview .work.sample-work{grid-template-columns:1fr}.sample-art{aspect-ratio:2/1}}
 ` : ''}
-</style></head><body class="${classes}"><main>
-<header><strong>${name}</strong><nav aria-label="Portfolio navigation">${products ? '<a href="#products">Products</a>' : ''}${services ? '<a href="#services">Services</a>' : ''}${focus ? '<a href="#focus">Explore</a>' : ''}${photos.length || sample ? '<a href="#work">Work</a>' : ''}${about ? '<a href="#about">About</a>' : ''}${clips.length ? '<a href="#reels">Reels</a>' : ''}${contactActions ? '<a href="#contact">Contact</a>' : ''}</nav></header>
+.back-to-top{display:flex;justify-content:flex-end;padding:1rem 0 1.5rem}
+.back-to-top .action{display:inline-flex;align-items:center;gap:.5rem;min-height:44px}
+</style></head><body class="${classes}"><main id="top" tabindex="-1">
+<header><strong>${name}</strong><nav aria-label="Portfolio navigation">${about ? '<a href="#about">About</a>' : ''}${products ? '<a href="#products">Products</a>' : ''}${services ? '<a href="#services">Services</a>' : ''}${focus ? '<a href="#focus">Explore</a>' : ''}${photos.length || sample ? '<a href="#work">Work</a>' : ''}${clips.length ? '<a href="#reels">Reels</a>' : ''}${contactActions ? '<a href="#contact">Contact</a>' : ''}</nav></header>
 ${heroCopy || heroVisual ? `<section class="hero">${heroCopy}${heroVisual}</section>` : ''}
-${portfolio.goal === 'enquiries' ? contact : ''}
+${about}
 ${portfolio.goal === 'work' ? '' : products}
 ${services}
-${!portfolio.goal && portfolio.design === 'services' ? contact : ''}
 ${focus}
 ${portfolio.design === 'athlete' || portfolio.design === 'creator' ? reels + gallery : gallery + reels}
 ${portfolio.goal === 'work' ? products : ''}
-${portfolio.goal !== 'enquiries' && (portfolio.goal || portfolio.design !== 'services') ? contact : ''}
-${about}
 ${resume}
+${contact}
 ${link ? `<footer><strong>${name}</strong><nav aria-label="Profile links">${!contact ? instagramMessage : ''}${profileLink}</nav></footer>` : ''}
+<div class="back-to-top"><a class="action" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
 </main><script>${portfolioScript}</script></body></html>`
 }
