@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { ArrowUpRight, Check, Download, Film, GripVertical, Layers, Link2, Monitor, Smartphone, X } from 'lucide-react'
+import { ArrowUpRight, Check, Download, Film, GripVertical, Link2, Monitor, Smartphone, X } from 'lucide-react'
 import CountryCodePicker from './CountryCodePicker'
 import UploadBox, { imageTypes, videoTypes } from './UploadBox'
 import { businessChannels, colorCombos, contactEmail, defaultPhoneCountry, designs, fonts, goals, isBlankPortfolio, linkedVideo, palettes, parseContactPhone, productCurrencies, productCurrency, productLayouts, renderPortfolio, resumeSections, siteTypeFor, websiteLink } from './portfolio'
@@ -492,12 +492,12 @@ export default function App() {
   return (
     <>
       <header className="masthead">
-        <div className="brand"><span className="brand-mark"><Layers size={23} strokeWidth={1.8} aria-hidden="true" /></span>
-          <div><h1>Portfolio Builder</h1><p>Turn your profile into a website.</p>
-            <div className="draft-status" role="status">
-              {autosave.restored && <span>Draft restored</span>}
-              {autosave.status && <span>{autosave.status === 'Saved' && <Check size={13} aria-hidden="true" />}{autosave.status}</span>}
-            </div>
+        <div className="brand">
+          <h1><img className="brand-wordmark" src="/sifoliaa-wordmark.webp" alt="sifoliaa" width="550" height="161" /></h1>
+          <p>Turn your profile into a website.</p>
+          <div className="draft-status" role="status">
+            {autosave.restored && <span>Draft restored</span>}
+            {autosave.status && <span>{autosave.status === 'Saved' && <Check size={13} aria-hidden="true" />}{autosave.status}</span>}
           </div>
         </div>
       </header>
