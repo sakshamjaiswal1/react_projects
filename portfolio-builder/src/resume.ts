@@ -19,7 +19,6 @@ const headings: Record<string, ResumeSection | 'bio' | 'contact'> = {
 export function extractResume(text: string, work: Media[]): PdfDraft {
   const lines = text.split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean)
   const grouped: Partial<Record<ResumeSection | 'bio' | 'contact', string[]>> = {}
-  const intro: string[] = []
   const contactLines: string[] = []
   let current: keyof typeof grouped | undefined
   for (const line of lines) {
@@ -31,17 +30,12 @@ export function extractResume(text: string, work: Media[]): PdfDraft {
       if (first) (grouped[current] ??= []).push(first)
     } else if (current) {
       (grouped[current] ??= []).push(line)
-    } else if (intro.length < 8) {
-      intro.push(line)
     }
     if (current === 'contact' || !current || /^(?:email|phone|mobile|tel|address|location|website)\s*:/i.test(line)) contactLines.push(line)
   }
 
-  const top = intro.filter((line) => !/[@\d]|https?:|www\.|^(?:resume|curriculum vitae|cv|portfolio)$/i.test(line) && !line.includes(':'))
-  const nameLine = lines.find((line) => /^name\s*:/i.test(line))
-  const headlineLine = lines.find((line) => /^(?:headline|title|role)\s*:/i.test(line))
-  const name = (nameLine?.replace(/^name\s*:\s*/i, '') || top[0] || '').slice(0, 100)
-  const headline = (headlineLine?.replace(/^(?:headline|title|role)\s*:\s*/i, '') || top.find((line) => line !== name && line.length <= 140) || '').slice(0, 140)
+  const name = (lines.map((line) => /^(?:name|website title|portfolio title)\s*:\s*(.+)$/i.exec(line)?.[1]).find(Boolean) ?? '').slice(0, 100)
+  const headline = (lines.map((line) => /^(?:heading|headline|title|role)\s*:\s*(.+)$/i.exec(line)?.[1]).find(Boolean) ?? '').slice(0, 140)
   const contact = contactLines.join('\n')
   const email = contactEmail(text.match(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0] ?? '')
   const phone = [...contact.matchAll(/(?:\+\d{1,3}[ .-]?)?(?:\(?\d[\d ().-]{6,}\d)/g)]
