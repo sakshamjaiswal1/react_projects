@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { renderPortfolio, siteTypeFor } from './portfolio'
+import { buildPortfolioView, renderPortfolio, siteTypeFor } from './portfolio'
 import type { Portfolio } from './portfolio'
 
 const extensions: Record<string, string> = {
@@ -31,7 +31,10 @@ export async function compressUpload(file: Blob) {
 export async function packageWebsite(portfolio: Portfolio) {
   const visibleWork = portfolio.work.filter((item) => !portfolio.hiddenIds?.includes(item.id))
   const products = siteTypeFor(portfolio) === 'personal' ? undefined : portfolio.products
+  const customSections = portfolio.customSections?.filter((section) => !portfolio.hiddenSections?.includes(section.id))
   const media = [...visibleWork, ...(portfolio.projectPhotos ?? []), ...(portfolio.logo ? [portfolio.logo] : []), ...(portfolio.avatar ? [portfolio.avatar] : []),
+    ...(portfolio.heroImage ? [portfolio.heroImage] : []),
+    ...(customSections ?? []).flatMap((section) => section.image ? [section.image] : []),
     ...(products ?? []).flatMap((product) => product.name.trim() && product.photo ? [product.photo] : [])]
   const sources = [...new Set(media.flatMap((item) => [item.src, item.poster]).filter((value): value is string => Boolean(value)))]
   const files: Record<string, Uint8Array> = {}
@@ -57,6 +60,7 @@ export async function packageWebsite(portfolio: Portfolio) {
   let skipped = 0
   const rewrite = (item: Portfolio['work'][number] | undefined) => {
     if (!item || item.kind === 'text' || item.videoProvider) return item
+    if (item.studioDesignId && !item.src) return undefined
     const source = assets.get(item.src)
     const poster = item.poster ? assets.get(item.poster) : undefined
     if (!source || (item.poster && !poster)) {
@@ -67,10 +71,14 @@ export async function packageWebsite(portfolio: Portfolio) {
     if (poster) files[poster.path] = poster.bytes
     return { ...item, src: source.path, poster: poster?.path }
   }
-  files['index.html'] = strToU8(renderPortfolio({ ...portfolio, work: visibleWork.map(rewrite).filter((item) => item !== undefined),
+  const site = { ...portfolio, work: visibleWork.map(rewrite).filter((item) => item !== undefined),
     projectPhotos: portfolio.projectPhotos?.map(rewrite).filter((item) => item !== undefined),
+    customSections: customSections?.map((section) => ({ ...section, image: rewrite(section.image) })),
     products: products?.map((product) => product.name.trim() ? { ...product, photo: rewrite(product.photo) } : product),
     logo: rewrite(portfolio.logo),
-    avatar: rewrite(portfolio.avatar) }, true))
+    heroImage: rewrite(portfolio.heroImage),
+    avatar: rewrite(portfolio.avatar) }
+  files['index.html'] = strToU8(renderPortfolio(site, true))
+  for (const page of buildPortfolioView(site, true).websitePages) files[page.id + '.html'] = strToU8(renderPortfolio(site, true, false, page.id))
   return { bytes: zipSync(files, { level: 0 }), skipped }
 }

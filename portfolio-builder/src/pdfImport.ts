@@ -35,7 +35,7 @@ async function ocrWorker() {
 async function encodePage(canvas: HTMLCanvasElement) {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', .88))
   if (!blob) throw new Error('PDF page encoding failed')
-  const compressed = await compressUpload(blob)
+  const compressed = blob.size < 500_000 ? blob : await compressUpload(blob)
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
@@ -57,9 +57,14 @@ function textLines(content: Awaited<ReturnType<PDFPageProxy['getTextContent']>>)
   return text.trim()
 }
 
-export async function parsePdf(file: File, progress: (message: string) => void) {
+export async function parsePdf(file: File, progress: (message: string) => void, password?: string) {
   const source = new Uint8Array(await file.arrayBuffer())
-  const loading = getDocument({ data: source, useWasm: false })
+  const resources = new URL('/pdf-resources/', window.location.href)
+  const loading = getDocument({
+    data: source, password, cMapUrl: new URL('cmaps/', resources).href, cMapPacked: true,
+    standardFontDataUrl: new URL('standard_fonts/', resources).href, wasmUrl: new URL('wasm/', resources).href,
+    iccUrl: new URL('iccs/', resources).href,
+  })
   let ocr: Awaited<ReturnType<typeof ocrWorker>> | undefined
   const pages: string[] = []
   const work: Media[] = []
@@ -106,10 +111,9 @@ export async function parsePdf(file: File, progress: (message: string) => void) 
       }
     }
     const text = pages.join('\n').trim()
-    if (!text && !work.length) throw new Error('No usable content')
+    if (!text && !work.length) throw new DOMException('No readable pages or text', 'NotReadableError')
     return { draft: extractResume(text, work), partial }
   } finally {
-    await ocr?.terminate()
-    await loading.destroy()
+    await Promise.allSettled([ocr?.terminate(), loading.destroy()])
   }
 }

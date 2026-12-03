@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { Readable } from 'node:stream'
@@ -12,6 +12,9 @@ import { portfolioScript } from './src/portfolio.ts'
 
 const require = createRequire(import.meta.url)
 const englishOcr = resolve(require.resolve('@tesseract.js-data/eng'), '../4.0.0_best_int/eng.traineddata.gz')
+const pdfRoot = resolve(require.resolve('pdfjs-dist'), '../..')
+const pdfAssets = new Map(['cmaps', 'standard_fonts', 'wasm', 'iccs'].flatMap((directory) =>
+  readdirSync(resolve(pdfRoot, directory)).map((file) => [directory + '/' + file, resolve(pdfRoot, directory, file)] as const)))
 
 export default defineConfig({
   server: {
@@ -19,15 +22,22 @@ export default defineConfig({
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.portfolio-jobs/**'] },
   },
   plugins: [react(), tailwindcss(), localAgent(), {
-    name: 'portfolio-ocr-language',
+    name: 'portfolio-document-assets',
     configureServer(server) {
       server.middlewares.use('/ocr/eng.traineddata.gz', (_request, response) => {
         response.setHeader('Content-Type', 'application/octet-stream')
         response.end(readFileSync(englishOcr))
       })
+      server.middlewares.use('/pdf-resources', (request, response, next) => {
+        const file = pdfAssets.get((request.url ?? '').slice(1))
+        if (!file) return next()
+        response.setHeader('Content-Type', file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream')
+        response.end(readFileSync(file))
+      })
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'ocr/eng.traineddata.gz', source: readFileSync(englishOcr) })
+      for (const [name, file] of pdfAssets) this.emitFile({ type: 'asset', fileName: 'pdf-resources/' + name, source: readFileSync(file) })
     },
   }, {
     name: 'portfolio-builder-script-policy',

@@ -65,6 +65,7 @@ type PublicPost = {
   shortcode?: string
   owner?: { username?: string }
   is_video?: boolean
+  __typename?: string
   display_url?: string
   edge_media_to_caption?: { edges?: { node?: { text?: string } }[] }
 }
@@ -128,20 +129,59 @@ function cdnUrl(input?: string) {
   }
 }
 
-async function publicVideo(code: string) {
+async function reelSource(code: string) {
   const html = await publicHtml('https://www.instagram.com/reel/' + code + '/embed/')
+  const poster = cdnUrl(metadata(html, 'og:image'))
+  const title = metadata(html, 'og:title').slice(0, 120)
+  const metaVideo = cdnUrl(metadata(html, 'og:video:secure_url') || metadata(html, 'og:video'))
+  if (metaVideo && new URL(metaVideo).pathname.endsWith('.mp4')) return { src: metaVideo, poster, title }
   for (const token of html.matchAll(/"(?:\\.|[^"\\])*"/g)) {
     if (!token[0].includes('video_url') || !token[0].startsWith('"{')) continue
     try {
       const decoded = JSON.parse(token[0]) as string
       const value = decoded.match(/"video_url"\s*:\s*("(?:\\.|[^"\\])*")/)?.[1]
       const url = value ? cdnUrl(JSON.parse(value)) : ''
-      if (url && new URL(url).pathname.endsWith('.mp4')) return url
+      if (url && new URL(url).pathname.endsWith('.mp4')) {
+        const image = decoded.match(/"display_url"\s*:\s*("(?:\\.|[^"\\])*")/)?.[1]
+        return { src: url, poster: poster || (image ? cdnUrl(JSON.parse(image)) : ''), title }
+      }
     } catch {
       continue
     }
   }
-  return ''
+  return { src: '', poster, title }
+}
+
+function publicReels(context: ReturnType<typeof embedContext>, handle: string) {
+  if (context?.username?.toLowerCase() !== handle) return []
+  const candidates = new Map<string, { id: string; title: string; href: string; thumbnail: string }>()
+  for (const { shortcode_media: post } of context.graphql_media) {
+    const id = post?.shortcode ?? ''
+    if (!post || !(post.is_video || post.__typename === 'GraphVideo') || !/^[\w-]{5,20}$/.test(id)) continue
+    if (post.owner?.username && post.owner.username.toLowerCase() !== handle) continue
+    const caption = post.edge_media_to_caption?.edges?.[0]?.node?.text ?? ''
+    const title = caption.split('\n').find((line) => line.trim() && !line.trim().startsWith('#'))?.trim().slice(0, 120) || 'Instagram video'
+    candidates.set(id, { id, title, href: 'https://www.instagram.com/reel/' + id + '/', thumbnail: cdnUrl(post.display_url) })
+  }
+  return [...candidates.values()]
+}
+
+async function instagramVideoList(handle: string) {
+  const html = await publicHtml('https://www.instagram.com/' + handle + '/embed/')
+  const candidates = publicReels(embedContext(html), handle)
+  return json({ available: Boolean(candidates.length), candidates })
+}
+
+async function importReel(code: string, local: boolean) {
+  const source = await reelSource(code)
+  if (!source.src) return json({ available: false })
+  const [src, poster] = await Promise.all([
+    saveImportedMedia(source.src, 'video', local),
+    saveImportedMedia(source.poster, 'image', local),
+  ])
+  if (!src) return json({ available: false })
+  return json({ available: true, video: { id: code, kind: 'video', title: source.title || 'Instagram video',
+    src, poster: poster || undefined, isReel: true, href: 'https://www.instagram.com/reel/' + code + '/' } })
 }
 
 async function blueskyProfile(handle: string, local: boolean) {
@@ -219,11 +259,11 @@ async function instagramProfile(handle: string, local: boolean) {
         const title = caption.split('\n').find((line) => line.trim() && !line.startsWith('#'))?.trim().slice(0, 120) || 'Instagram post'
         const [image, video] = await Promise.all([
           saveImportedMedia(poster, 'image', local),
-          post.is_video ? publicVideo(code).then((source) => saveImportedMedia(source, 'video', local)) : '',
+          post.is_video ? reelSource(code).then((source) => saveImportedMedia(source.src, 'video', local)) : '',
         ])
         if (!image || (post.is_video && !video)) return null
         return { id: code, title, context: caption.slice(0, 800), kind: video ? 'video' : 'image', src: video || image,
-          poster: video ? image : undefined, isReel: Boolean(post.is_video), href: base + (post.is_video ? 'reel/' : 'p/') + code + '/' }
+          poster: video ? image : undefined, isReel: Boolean(post.is_video), href: 'https://www.instagram.com/' + (post.is_video ? 'reel/' : 'p/') + code + '/' }
       })),
     ])
     const work = downloaded.filter((post) => post !== null)
@@ -241,6 +281,11 @@ async function profile(request: Request, local: boolean) {
   const params = new URL(request.url).searchParams
   const media = params.get('media')
   if (media !== null) return serveImportedMedia(media, request.headers.get('range'), local)
+  const reel = params.get('reel')
+  if (reel !== null) {
+    if (!/^[\w-]{5,20}$/.test(reel)) return json({ error: 'Enter a public Instagram Reel link.' }, 400)
+    return cachedProfile('reel/' + reel, local, () => importReel(reel, local))
+  }
   const bluesky = params.get('bluesky')?.toLowerCase()
   if (bluesky !== undefined) {
     if (bluesky.length > 253 || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(bluesky)) {
@@ -252,6 +297,7 @@ async function profile(request: Request, local: boolean) {
   if (!/^[a-z0-9._]{1,30}$/.test(handle) || ['accounts', 'explore', 'reels', 'p', 'reel', 'stories'].includes(handle)) {
     return json({ error: 'Enter an Instagram profile link.' }, 400)
   }
+  if (params.get('videos') === '1') return cachedProfile('instagram-videos/' + handle, local, () => instagramVideoList(handle))
   return cachedProfile('instagram/' + handle, local, () => instagramProfile(handle, local))
 }
 

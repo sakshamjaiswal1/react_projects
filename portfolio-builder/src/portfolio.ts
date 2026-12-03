@@ -21,7 +21,44 @@ export const fonts = {
   Inter: 'system-ui, sans-serif',
   Manrope: 'system-ui, sans-serif',
   'IBM Plex Mono': 'monospace',
+  'Baskervville': 'Georgia, serif',
+  'Cormorant Garamond': 'Georgia, serif',
+  'Crimson Text': 'Georgia, serif',
+  'Fraunces': 'Georgia, serif',
+  'Libre Baskerville': 'Georgia, serif',
+  'Lora': 'Georgia, serif',
+  'Merriweather': 'Georgia, serif',
+  'Newsreader': 'Georgia, serif',
+  'Spectral': 'Georgia, serif',
+  'Source Serif 4': 'Georgia, serif',
+  'Atkinson Hyperlegible': 'Arial, sans-serif',
+  'Archivo': 'Arial, sans-serif',
+  'Archivo Black': 'Impact, sans-serif',
+  'Bebas Neue': 'Impact, sans-serif',
+  'Geist': 'system-ui, sans-serif',
+  'Instrument Sans': 'system-ui, sans-serif',
+  'Lexend': 'system-ui, sans-serif',
+  'Montserrat': 'system-ui, sans-serif',
+  'Mulish': 'system-ui, sans-serif',
+  'Nunito': 'system-ui, sans-serif',
+  'Outfit': 'system-ui, sans-serif',
+  'Poppins': 'system-ui, sans-serif',
+  'Quicksand': 'system-ui, sans-serif',
+  'Rubik': 'system-ui, sans-serif',
+  'Work Sans': 'system-ui, sans-serif',
+  'Source Sans 3': 'system-ui, sans-serif',
+  'Space Grotesk': 'system-ui, sans-serif',
+  'JetBrains Mono': 'monospace',
+  'Space Mono': 'monospace',
+  'Courier Prime': 'monospace',
 } as const
+
+export const fontGroups = [
+  ['Serif', 'Georgia, serif'],
+  ['Sans serif', 'system-ui, sans-serif', 'Arial, sans-serif'],
+  ['Condensed and bold', 'Impact, sans-serif'],
+  ['Monospace', 'monospace'],
+] as const
 
 export const palettes = {
   latte: { label: 'Cosmic latte', bg: '#fff8e7', panel: '#ecdccc', fg: '#38262d', accent: '#762747' },
@@ -35,7 +72,28 @@ export const palettes = {
   espresso: { label: 'Espresso & blush', bg: '#fff1ec', panel: '#eed5cb', fg: '#34201c', accent: '#743542' },
   citrus: { label: 'Butter & olive', bg: '#fff9db', panel: '#eee9ad', fg: '#2f321a', accent: '#4e582b' },
   ink: { label: 'Ink & lavender', bg: '#17172c', panel: '#272742', fg: '#faf4ff', accent: '#d4b9ff' },
+  rose: { label: 'Rose & burgundy', bg: '#fff3f3', panel: '#f2dce1', fg: '#442433', accent: '#821e47' },
+  sand: { label: 'Sand & cocoa', bg: '#faf2e7', panel: '#eadac6', fg: '#3e2b22', accent: '#75422b' },
+  peach: { label: 'Peach & paprika', bg: '#fff2e5', panel: '#ffd9bb', fg: '#43271d', accent: '#8f3b24' },
+  mint: { label: 'Mint & pine', bg: '#edf9f3', panel: '#d8f1e4', fg: '#19372d', accent: '#21634e' },
+  denim: { label: 'Denim & ivory', bg: '#f4f6fc', panel: '#dfe6f3', fg: '#202b45', accent: '#344d82' },
+  iris: { label: 'Iris & periwinkle', bg: '#f3f4ff', panel: '#e0e4fc', fg: '#282747', accent: '#4c418c' },
+  mustard: { label: 'Honey & walnut', bg: '#fff6dd', panel: '#f5e2a5', fg: '#3d301a', accent: '#755211' },
+  aqua: { label: 'Aqua & ink', bg: '#ecfbfa', panel: '#cdf0ed', fg: '#123b3c', accent: '#176466' },
+  cherry: { label: 'Cherry & cream', bg: '#fff6ee', panel: '#f9dfd8', fg: '#48251f', accent: '#a32532' },
+  graphite: { label: 'Graphite & silver', bg: '#1a1c21', panel: '#292d35', fg: '#f4f6fa', accent: '#bed0e5' },
+  plum: { label: 'Black plum', bg: '#241923', panel: '#392937', fg: '#fff1f7', accent: '#f4a9ce' },
+  forest: { label: 'Forest & brass', bg: '#14251d', panel: '#26392e', fg: '#f6f7ea', accent: '#dfc37d' },
+  ocean: { label: 'Ocean & coral', bg: '#152631', panel: '#263945', fg: '#f1f8fc', accent: '#ffb4a0' },
+  cobalt: { label: 'Cobalt & ice', bg: '#eff5ff', panel: '#d6e4ff', fg: '#152f5e', accent: '#1649b6' },
+  moss: { label: 'Moss & linen', bg: '#f6f5e9', panel: '#e9e9d1', fg: '#333a24', accent: '#51613a' },
+  mono: { label: 'Paper & black', bg: '#ffffff', panel: '#eeeeee', fg: '#181818', accent: '#303030' },
 } as const
+
+export const galleryLayouts = { layout: 'Layout default', grid: 'Compact grid', wide: 'Wide grid', list: 'Image and caption list', single: 'Full-width stack', pairs: 'Two-column grid', triples: 'Three-column grid', mosaic: 'Feature first photo', masonry: 'Masonry columns' } as const
+export const photoRatios = { layout: 'Layout default', natural: 'Original proportions', square: 'Square · 1:1', portrait: 'Portrait · 4:5', tall: 'Tall · 2:3', landscape: 'Landscape · 3:2', wide: 'Widescreen · 16:9', classic: 'Classic · 4:3' } as const
+export const cornerStyles = { layout: 'Layout default', square: 'Square', subtle: 'Slightly rounded', soft: 'Soft corners', rounded: 'Rounded', pill: 'Extra rounded' } as const
+export const photoFits = { contain: 'Show full photo', cover: 'Fill the frame', top: 'Fill · top focus', bottom: 'Fill · bottom focus', left: 'Fill · left focus', right: 'Fill · right focus', 'scale-down': 'Show full photo · never upscale' } as const
 
 export const colorCombos = ['latte', 'sage', 'espresso', 'citrus', 'coastal', 'ink', 'midnight'] as const
 
@@ -75,16 +133,31 @@ export type Style = {
   display?: keyof typeof fonts
   body?: keyof typeof fonts
   accent?: string
-  gallery?: 'layout' | 'grid' | 'wide' | 'list'
-  corners?: 'layout' | 'square' | 'rounded'
-  fit?: 'contain' | 'cover'
+  background?: string
+  surface?: string
+  text?: string
+  gallery?: keyof typeof galleryLayouts
+  corners?: keyof typeof cornerStyles
+  fit?: keyof typeof photoFits
+  ratio?: keyof typeof photoRatios
 }
 
 export type Design = keyof typeof designs
-export type Media = { id: string; kind: 'image' | 'video' | 'text'; src: string; title: string; poster?: string; pdfPage?: number; href?: string; isReel?: boolean; context?: string; videoProvider?: 'YouTube' | 'Google Drive' }
+export type Media = { id: string; kind: 'image' | 'video' | 'text'; src: string; title: string; poster?: string; pdfPage?: number; pdfWebsitePage?: string; galleryOnly?: boolean; studioDesignId?: string; href?: string; isReel?: boolean; context?: string; videoProvider?: 'YouTube' | 'Google Drive' }
 export const resumeSections = { skills: 'Skills', experience: 'Experience', education: 'Education', projects: 'Projects' } as const
 export type ResumeSection = keyof typeof resumeSections
+export type TextStyle = { font?: string; size?: number; bold?: boolean; italic?: boolean; underline?: boolean }
+export type WebsitePage = { id: string; title: string; sectionIds?: string[] }
+
 export type Portfolio = {
+  textStyles?: Partial<Record<string, TextStyle>>
+  importSource?: 'pdf' | 'profile'
+  websiteLayout?: 'one' | 'multi'
+  pdfWebsitePages?: WebsitePage[]
+  sectionOrder?: string[]
+  hiddenSections?: string[]
+  customSections?: { id: string; title: string; text: string; image?: Media; imageLayout?: SectionImageLayout }[]
+  heroImage?: Media
   siteType?: 'personal' | 'business'
   name: string
   headline: string
@@ -108,6 +181,26 @@ export type Portfolio = {
   resume?: Partial<Record<ResumeSection, string>>
   projectPhotos?: Media[]
   businessServices?: string
+}
+
+export type SectionImageLayout = {
+  position: 'above' | 'below' | 'beside'
+  width: 'small' | 'medium' | 'full'
+  align: 'left' | 'center' | 'right'
+}
+
+export function studioPlacements(portfolio: Portfolio) {
+  return [portfolio.heroImage, ...portfolio.work, ...(portfolio.customSections ?? []).map((section) => section.image)]
+    .filter((item): item is Media => Boolean(item))
+}
+
+export function updateStudioPlacements(portfolio: Portfolio, designId: string, src: string): Portfolio {
+  const replace = (item: Media | undefined) => item?.studioDesignId === designId && item.src !== src ? { ...item, src } : item
+  if (!studioPlacements(portfolio).some((item) => item.studioDesignId === designId && item.src !== src)) return portfolio
+  return {
+    ...portfolio, heroImage: replace(portfolio.heroImage), work: portfolio.work.map((item) => replace(item) ?? item),
+    customSections: portfolio.customSections?.map((section) => ({ ...section, image: replace(section.image) })),
+  }
 }
 
 export function siteTypeFor(portfolio: Portfolio): Portfolio['siteType'] {
@@ -213,8 +306,22 @@ const topics: Partial<Record<Design, { title: string; match: RegExp }[]>> = {
   ],
 }
 
-function isPdfArtwork(media: Media) {
+export function isPdfArtwork(media: Media) {
   return media.kind === 'image' && (Boolean(media.pdfPage) || /^PDF image \d+$/.test(media.title))
+}
+
+export function populatedPdfPages(portfolio: Portfolio) {
+  return (portfolio.pdfWebsitePages ?? []).filter((page) => /^pdf-[a-z0-9-]+$/.test(page.id) &&
+    portfolio.work.some((item) => isPdfArtwork(item) && item.pdfWebsitePage === page.id && !portfolio.hiddenIds?.includes(item.id)))
+    .map((page) => ({ ...page, title: page.title.trim() || 'Untitled page' }))
+}
+
+export function removeWebsitePage(portfolio: Portfolio, pageId: string): Portfolio {
+  return {
+    ...portfolio,
+    pdfWebsitePages: portfolio.pdfWebsitePages?.filter((page) => page.id !== pageId),
+    work: portfolio.work.map((item) => item.pdfWebsitePage === pageId ? { ...item, pdfWebsitePage: undefined } : item),
+  }
 }
 
 function renderPdfAbout(text: string) {
@@ -257,14 +364,63 @@ function renderMedia(media: Media) {
 }
 
 export const portfolioScript = `
+const websitePages = [...document.querySelectorAll('[data-website-page]')];
+const selectWebsitePage = (id) => {
+  if (!websitePages.some((page) => page.id === id)) return;
+  websitePages.forEach((page) => { page.hidden = page.id !== id; });
+  document.querySelectorAll('[data-page-link]').forEach((link) => {
+    if (link.getAttribute('href') === '#' + id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+};
+if (websitePages.length) {
+  const applyHash = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    selectWebsitePage(target?.closest('[data-website-page]')?.id || 'site-home');
+  };
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
+}
+const embeddedPreview = location.protocol === 'about:' && window.parent !== window;
+if (embeddedPreview && websitePages.length) {
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.data?.type !== 'sifoliaa:show-preview-page') return;
+    const id = websitePages.some((page) => page.id === event.data.pageId) ? event.data.pageId : 'site-home';
+    selectWebsitePage(id);
+  });
+}
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.addEventListener('click', event => {
     const section = document.getElementById(link.getAttribute('href').slice(1));
     if (!section) return;
     event.preventDefault();
+    const page = section.closest('[data-website-page]');
+    if (page) {
+      selectWebsitePage(page.id);
+      if (embeddedPreview) window.parent.postMessage({ type: 'sifoliaa:preview-page-changed', pageId: page.id }, '*');
+    }
+    if (link.hasAttribute('data-page-link')) {
+      if (location.protocol !== 'about:' && location.hash !== link.getAttribute('href')) location.hash = section.id;
+      document.getElementById('top')?.scrollIntoView();
+      return;
+    }
+    if (section.id === 'top') section.focus({ preventScroll: true });
     section.scrollIntoView();
   });
 });
+const backToTop = document.querySelector('.back-to-top');
+if (backToTop) {
+  const pageEnd = backToTop.closest('.page-end');
+  const main = document.getElementById('top');
+  const updateBackToTop = () => {
+    const contentHeight = main.scrollHeight - pageEnd.offsetHeight;
+    backToTop.hidden = contentHeight < window.innerHeight + 160;
+  };
+  new ResizeObserver(updateBackToTop).observe(main);
+  window.addEventListener('resize', updateBackToTop, { passive: true });
+  window.addEventListener('pageshow', updateBackToTop);
+  updateBackToTop();
+}
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('video').forEach(video => {
   let visible = false;
@@ -293,9 +449,10 @@ document.querySelectorAll('video').forEach(video => {
 
 export function isBlankPortfolio(portfolio: Portfolio) {
   return ![portfolio.name, portfolio.headline, portfolio.bio, portfolio.link, portfolio.phone, portfolio.email, portfolio.address, portfolio.booking]
-    .some((field) => field?.trim()) && !portfolio.logo && !portfolio.avatar && !portfolio.work.length
+    .some((field) => field?.trim()) && !portfolio.logo && !portfolio.avatar && !portfolio.heroImage && !portfolio.work.length
     && !portfolio.products?.some((item) => item.name.trim() || item.description.trim() || item.price.trim() || item.link.trim() || item.photo)
     && !Object.values(portfolio.resume ?? {}).some((value) => value?.trim()) && !portfolio.projectPhotos?.length
+    && !portfolio.customSections?.some((item) => item.title.trim() || item.text.trim() || item.image)
 }
 
 const sampleProjects = [
@@ -304,25 +461,48 @@ const sampleProjects = [
   { className: 'hotel', artwork: 'FIELDNOTES', title: 'Fieldnotes Hotel', detail: 'A website for an independent guesthouse' },
 ]
 
-export function renderPortfolio(portfolio: Portfolio, offline = false, sample = false) {
+export function renderPortfolio(portfolio: Portfolio, offline = false, sample = false, exportPageId?: string) {
+  return buildPortfolioView(portfolio, offline, sample, exportPageId).html
+}
+
+export function buildPortfolioView(portfolio: Portfolio, offline = false, sample = false, exportPageId?: string) {
   const theme = designs[portfolio.design]
   const style = portfolio.style ?? {}
-  const colors = palettes[style.palette ?? theme.palette]
-  const accent = style.accent && /^#[\da-f]{6}$/i.test(style.accent) ? style.accent : colors.accent
+  const baseColors = palettes[style.palette ?? theme.palette]
+  const customColor = (choice: string | undefined, fallback: string) => choice && /^#[\da-f]{6}$/i.test(choice) ? choice : fallback
+  const colors = { bg: customColor(style.background, baseColors.bg), panel: customColor(style.surface, baseColors.panel), fg: customColor(style.text, baseColors.fg) }
+  const accent = customColor(style.accent, baseColors.accent)
   const linkColor = [colors.bg, colors.panel].every((surface) => contrast(accent, surface) >= 4.5) ? accent : colors.fg
   const buttonText = contrast(accent, colors.bg) >= 4.5 ? colors.bg : contrast(accent, '#ffffff') >= 4.5 ? '#ffffff' : '#000000'
   const display = style.display ?? theme.display
   const body = style.body ?? theme.body
-  const fontQuery = [...new Set([display, body])].sort().map((font) => 'family=' + encodeURIComponent(font).replace(/%20/g, '+')).join('&amp;')
-  const classes = [portfolio.design, 'work-' + (style.gallery ?? 'layout'), 'corners-' + (style.corners ?? 'layout'), 'work-fit-' + (style.fit ?? 'contain'), sample ? 'sample-preview' : ''].filter(Boolean).join(' ')
+  const selectedFonts = Object.values(portfolio.textStyles ?? {}).flatMap((style) =>
+    style?.font && Object.hasOwn(fonts, style.font) ? [style.font] : [])
+  const fontQuery = [...new Set([display, body, ...selectedFonts])].sort()
+    .map((font) => 'family=' + encodeURIComponent(font).replace(/%20/g, '+')).join('&amp;')
+  const textStyle = (key: string) => {
+    const style = portfolio.textStyles?.[key]
+    if (!style) return ''
+    const font = style.font && Object.hasOwn(fonts, style.font) ? style.font as keyof typeof fonts : undefined
+    const size = Number(style.size)
+    const rules = [
+      font && `font-family:'${font}',${fonts[font]}`,
+      Number.isFinite(size) && size >= 10 && size <= 120 && `font-size:clamp(${Math.min(size, 24) / 16}rem,${size / 12}vw,${size / 16}rem)`,
+      style.bold === true && 'font-weight:700',
+      style.italic === true && 'font-style:italic',
+      style.underline === true && 'text-decoration:underline',
+    ].filter(Boolean).join(';')
+    return rules ? ` style="${escapeHtml(rules)}"` : ''
+  }
+  const classes = [portfolio.design, 'work-' + (style.gallery ?? 'layout'), 'corners-' + (style.corners ?? 'layout'), 'work-fit-' + (style.fit ?? 'contain'), 'work-ratio-' + (style.ratio ?? 'layout'), sample ? 'sample-preview' : ''].filter(Boolean).join(' ')
   const name = escapeHtml(portfolio.name.trim() || 'Title')
   const headline = escapeHtml(portfolio.headline.trim() || 'Heading')
   const bio = portfolio.bio.trim()
   const link = websiteLink(portfolio.link)
-  const work = portfolio.work.filter((media) => !portfolio.hiddenIds?.includes(media.id))
+  const work = portfolio.work.filter((media) => !portfolio.hiddenIds?.includes(media.id) && (!media.studioDesignId || media.src))
   const selectedHero = work.find((media) => media.id === portfolio.heroId && media.kind === 'image')
-  const hero = selectedHero ?? portfolio.logo ?? portfolio.avatar ?? work.find((media) => media.kind === 'image' && !media.isReel && !isPdfArtwork(media))
-    ?? work.find((media) => !isPdfArtwork(media) && (media.kind === 'image' || media.poster))
+  const hero = selectedHero ?? (portfolio.heroImage?.src ? portfolio.heroImage : undefined) ?? portfolio.logo ?? portfolio.avatar ?? work.find((media) => media.kind === 'image' && !media.isReel && !media.galleryOnly && !isPdfArtwork(media))
+    ?? work.find((media) => !media.galleryOnly && !isPdfArtwork(media) && (media.kind === 'image' || media.poster))
   const heroSource = hero?.kind === 'video' ? hero.poster : hero?.src
   const labels = {
     athlete: { work: 'Photo journal', motion: 'In motion', contact: 'Get in touch', enquiry: 'Partnerships and enquiries' },
@@ -341,13 +521,17 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
   const contactActions = [
     booking ? `<a class="action primary" href="${escapeHtml(booking)}" target="_blank" rel="noopener noreferrer">Book online ↗</a>` : '',
     directions ? `<a class="action primary" href="${escapeHtml(directions)}" target="_blank" rel="noopener noreferrer">Get directions ↗</a>` : '',
-    phone ? `<a class="action primary" href="tel:${phone}">Call ${phone}</a>` : '',
+    phone ? `<a class="action primary" href="tel:${phone}"${textStyle('phone')}>Call ${phone}</a>` : '',
     email
-      ? `<a class="action" href="mailto:${encodeURIComponent(email).replace('%40', '@')}">Email ${escapeHtml(email)}</a>` : '',
+      ? `<a class="action" href="mailto:${encodeURIComponent(email).replace('%40', '@')}"${textStyle('email')}>Email: ${escapeHtml(email)}</a>` : '',
   ].filter(Boolean).join('')
   const photos = work.filter((item) => !item.isReel && item.kind !== 'video')
-  const pdfPages = photos.filter(isPdfArtwork)
+  const websitePdfPages = portfolio.websiteLayout === 'one' ? [] : populatedPdfPages(portfolio)
+  const separatePageIds = new Set(websitePdfPages.map((page) => page.id))
+  const pdfPages = photos.filter((item) => isPdfArtwork(item) && !separatePageIds.has(item.pdfWebsitePage ?? ''))
   const otherPhotos = photos.filter((item) => !isPdfArtwork(item))
+  const homeHasPhotos = pdfPages.length || otherPhotos.length
+  const pageHref = (id: string) => offline ? (id === 'site-home' ? 'index.html' : id + '.html') : '#' + id
   const clips = work.filter((item) => item.isReel || item.kind === 'video')
   const categoryLinks = Object.values(topics).flat().flatMap(({ title, match }) => {
     const example = work.find((item) => match.test(item.context ?? item.title))
@@ -361,10 +545,10 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
   const cards = (items: Media[]) => items.map((media) => {
     if (isPdfArtwork(media)) {
       const caption = /^PDF (?:page|image) \d+$/.test(media.title) ? '' : media.title.trim()
-      return `<figure>${renderMedia(media)}${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ''}</figure>`
+      return `<figure>${renderMedia(media)}${caption ? `<figcaption${textStyle('caption:' + media.id)}>${escapeHtml(caption)}</figcaption>` : ''}</figure>`
     }
     const original = media.videoProvider ? '' : publicLink(media.href ?? '')
-    return `<figure><div class="frame">${renderMedia(media)}</div><figcaption>
+    return `<figure><div class="frame">${renderMedia(media)}</div><figcaption${textStyle('caption:' + media.id)}>
       ${media.kind === 'text' ? '' : escapeHtml(media.title)}${original ? `<a href="${escapeHtml(original)}" target="_blank" rel="noopener noreferrer">View original ↗</a>` : ''}
       </figcaption></figure>`
   }).join('')
@@ -374,42 +558,93 @@ export function renderPortfolio(portfolio: Portfolio, offline = false, sample = 
       <img src="${escapeHtml(heroSource)}" alt="${hero === portfolio.logo ? name + ' logo' : escapeHtml(hero.title)}" fetchpriority="high">
       ${heroLink ? '</a>' : ''}</div>` : ''
   const items = siteTypeFor(portfolio) === 'personal' ? [] : (portfolio.products ?? []).filter((product) => product.name.trim())
+  const hiddenSections = new Set(portfolio.hiddenSections)
+  const workTarget = (homeHasPhotos || sample) && !hiddenSections.has('work') ? '#work'
+    : websitePdfPages.length ? pageHref(websitePdfPages[0].id) : clips.length && !hiddenSections.has('reels') ? '#reels' : ''
   const heroActions = [
-    items.length ? { goal: 'products', target: 'products', text: 'Explore products' } : null,
-    contactActions ? { goal: 'enquiries', target: 'contact', text: 'Make an enquiry' } : null,
-    work.length || sample ? { goal: 'work', target: photos.length || sample ? 'work' : 'reels', text: 'Explore the portfolio' } : null,
+    items.length && !hiddenSections.has('products') ? { goal: 'products', target: '#products', text: 'Explore products' } : null,
+    contactActions && !hiddenSections.has('contact') ? { goal: 'enquiries', target: '#contact', text: 'Make an enquiry' } : null,
+    workTarget ? { goal: 'work', target: workTarget, text: 'Explore the portfolio' } : null,
   ].filter((action) => action !== null).sort((a, b) => Number(b.goal === portfolio.goal) - Number(a.goal === portfolio.goal))
-  const heroCopy = headline || heroActions.length ? `<div class="hero-copy">${headline ? `<h1>${headline}</h1>` : ''}
-    ${heroActions.length ? `<div class="actions">${heroActions.map(({ target, text }, index) => `<a class="action${index === 0 ? ' primary' : ''}" href="#${target}">${text} ↓</a>`).join('')}</div>` : ''}</div>` : ''
+  const heroCopy = headline || heroActions.length ? `<div class="hero-copy">${headline ? `<h1${textStyle('headline')}>${headline}</h1>` : ''}
+    ${heroActions.length ? `<div class="actions">${heroActions.map(({ target, text }, index) => `<a class="action${index === 0 ? ' primary' : ''}" href="${target}"${target.startsWith('#pdf-') ? ' data-page-link' : ''}>${text} →</a>`).join('')}</div>` : ''}</div>` : ''
   const gallery = sample ? `<section id="work" class="section"><h2>Selected projects</h2><div class="work sample-work">
     ${sampleProjects.map((item) => `<figure><div class="sample-art ${item.className}" aria-hidden="true">${item.artwork}</div><figcaption><strong>${item.title}</strong><span>${item.detail}</span></figcaption></figure>`).join('')}
-    </div></section>` : photos.length ? `<section id="work" class="section"><h2>${labels.work}</h2>${pdfPages.length ? `<div class="pdf-pages">${cards(pdfPages)}</div>` : ''}
+    </div></section>` : homeHasPhotos ? `<section id="work" class="section"><h2>${labels.work}</h2>${pdfPages.length ? `<div class="pdf-pages">${cards(pdfPages)}</div>` : ''}
     ${otherPhotos.length ? `<div class="work">${cards(otherPhotos)}</div>` : ''}</section>` : ''
   const aboutText = sample ? 'An independent design practice working with small businesses. The studio builds brand identities and websites shaped by the people behind them.' : bio
   const isPdfPortfolio = portfolio.work.some(isPdfArtwork)
   const aboutContent = isPdfPortfolio ? renderPdfAbout(aboutText) : `<p>${escapeHtml(aboutText)}</p>`
-  const about = aboutText ? `<section id="about" class="section${isPdfPortfolio ? ' pdf-about' : ''}"><h2>About</h2>${aboutContent}</section>` : ''
+  const about = aboutText ? `<section id="about" class="section${isPdfPortfolio ? ' pdf-about' : ''}"><h2>About</h2><div class="about-copy"${textStyle('bio')}>${aboutContent}</div></section>` : ''
   const serviceText = siteTypeFor(portfolio) === 'business' ? portfolio.businessServices?.trim() : ''
-  const services = serviceText ? `<section id="services" class="section"><h2>Services</h2><p>${escapeHtml(serviceText)}</p></section>` : ''
-  const resume = (Object.keys(resumeSections) as ResumeSection[]).flatMap((key) => {
+  const services = serviceText ? `<section id="services" class="section"><h2>Services</h2><p${textStyle('services')}>${escapeHtml(serviceText)}</p></section>` : ''
+  const resume = Object.fromEntries((Object.keys(resumeSections) as ResumeSection[]).flatMap((key) => {
     const value = portfolio.resume?.[key]?.trim()
     const photos = key === 'projects' ? portfolio.projectPhotos : undefined
     if (!value && !photos?.length) return []
-    return [`<section id="${key}" class="section resume-section"><h2>${resumeSections[key]}</h2>
-      ${value ? `<p>${escapeHtml(value)}</p>` : ''}${photos?.length ? `<div class="work">${cards(photos)}</div>` : ''}</section>`]
-  }).join('')
+    return [[key, `<section id="${key}" class="section resume-section"><h2>${resumeSections[key]}</h2>
+      ${value ? `<p${textStyle('resume:' + key)}>${escapeHtml(value)}</p>` : ''}${photos?.length ? `<div class="work">${cards(photos)}</div>` : ''}</section>`]]
+  }))
   const reels = clips.length ? `<section id="reels" class="section"><h2>${labels.motion}</h2><div class="work reels">${cards(clips)}</div></section>` : ''
-  const contact = contactActions ? `<section id="contact" class="contact-panel"><h2>${labels.contact}</h2><p>${labels.enquiry}</p>${address ? `<address>${escapeHtml(address)}</address>` : ''}<div class="actions">${contactActions}${instagramMessage}</div></section>` : ''
+  const contact = contactActions ? `<section id="contact" class="contact-panel"><h2>${labels.contact}</h2><p>${labels.enquiry}</p>${address ? `<address${textStyle('address')}>${escapeHtml(address)}</address>` : ''}<div class="actions">${contactActions}${instagramMessage}</div></section>` : ''
   const products = items.length ? `<section id="products" class="section"><h2>Products</h2><div class="product-grid product-${portfolio.productLayout ?? 'grid'}">
     ${items.map((product) => {
       const productLink = websiteLink(product.link)
       return `<article>${product.photo ? `<div class="product-image"><img src="${escapeHtml(product.photo.src)}" alt="" loading="lazy"></div>` : ''}
-        <div class="product-copy"><div class="product-nameplate"><h3>${escapeHtml(product.name.trim())}</h3>
-        ${product.price.trim() ? `<strong>${escapeHtml(productPrice(product))}</strong>` : ''}</div>
-        ${product.description.trim() ? `<p>${escapeHtml(product.description.trim())}</p>` : ''}
+        <div class="product-copy"><div class="product-nameplate"><h3${textStyle('product-name:' + product.id)}>${escapeHtml(product.name.trim())}</h3>
+        ${product.price.trim() ? `<strong${textStyle('product-price:' + product.id)}>${escapeHtml(productPrice(product))}</strong>` : ''}</div>
+        ${product.description.trim() ? `<p${textStyle('product-description:' + product.id)}>${escapeHtml(product.description.trim())}</p>` : ''}
         ${productLink ? `<a class="action primary" href="${escapeHtml(productLink)}" target="_blank" rel="noopener noreferrer">View product ↗</a>` : ''}</div></article>`
     }).join('')}</div></section>` : ''
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title>
+  const sections = {
+    about, products, services, focus, work: gallery, reels, ...resume, contact,
+    ...Object.fromEntries((portfolio.customSections ?? []).map((item) => {
+      const layout = item.imageLayout
+      const heading = item.title.trim() ? `<h2${textStyle('section-title:' + item.id)}>${escapeHtml(item.title.trim())}</h2>` : ''
+      const text = item.text.trim() ? `<p${textStyle('section-text:' + item.id)}>${escapeHtml(item.text.trim())}</p>` : ''
+      const image = item.image?.src ? `<div class="section-image image-${escapeHtml(layout?.width ?? 'full')} image-align-${escapeHtml(layout?.align ?? 'center')}">${renderMedia(item.image)}</div>` : ''
+      const beside = layout?.position === 'beside' && text && image
+      const body = beside ? `<div class="section-pair${layout.align === 'right' ? ' image-last' : ''}">${image}${text}</div>`
+        : layout?.position === 'above' ? image + text : text + image
+      return [item.id, heading || body ? `<section id="${escapeHtml(item.id)}" class="section custom-section">${heading}${body}</section>` : '']
+    })),
+  }
+  const orderedSections = websiteSectionOrder(portfolio).filter((id) => Object.hasOwn(sections, id) && sections[id as keyof typeof sections])
+  const usedSections = new Set<string>()
+  const websitePages = [...websitePdfPages]
+  if (portfolio.websiteLayout === 'multi') {
+    for (const page of portfolio.pdfWebsitePages ?? []) {
+      if (!page.sectionIds || !/^pdf-[a-z0-9-]+$/.test(page.id)) continue
+      const sectionIds = orderedSections.filter((id) => page.sectionIds?.includes(id) && !usedSections.has(id))
+      sectionIds.forEach((id) => usedSections.add(id))
+      if (!sectionIds.length) continue
+      const existing = websitePages.findIndex(({ id }) => id === page.id)
+      const entry = { ...page, title: page.title.trim() || 'Untitled page', sectionIds }
+      if (existing < 0) websitePages.push(entry)
+      else websitePages[existing] = entry
+    }
+  }
+  const sectionHref = (id: string) => {
+    const page = websitePages.find((item) => item.sectionIds?.includes(id))
+    return (offline ? pageHref(page?.id ?? 'site-home') : '') + '#' + id
+  }
+  const navigation: Record<string, string> = { about: 'About', products: 'Products', services: 'Services', focus: 'Explore', work: 'Work', reels: 'Reels', contact: 'Contact',
+    ...Object.fromEntries((portfolio.customSections ?? []).map((item) => [item.id, item.title.trim()])) }
+  const currentPdfPage = websitePages.find((page) => page.id === exportPageId)
+  const homeHero = offline ? heroCopy.replace(/href="#(work|products|reels|contact)"/g, (_, id: string) => `href="${sectionHref(id)}"`) : heroCopy
+  const renderSections = (ids: string[]) => ids.map((id) => sections[id as keyof typeof sections]).join('')
+  const home = `${homeHero || heroVisual ? `<section class="hero">${homeHero}${heroVisual}</section>` : ''}
+    ${renderSections(orderedSections.filter((id) => !usedSections.has(id)))}`
+  const renderPdfPage = (page: WebsitePage) => `<div class="pdf-page-heading">
+    <h1 class="pdf-page-title"${textStyle('page:' + page.id)}>${escapeHtml(page.title)}</h1></div>
+    ${websitePdfPages.some(({ id }) => id === page.id) ? `<div class="pdf-pages">${cards(photos.filter((item) => isPdfArtwork(item) && item.pdfWebsitePage === page.id))}</div>` : ''}
+    ${renderSections(page.sectionIds ?? [])}`
+  const pagesMenu = (label: string) => websitePages.length ? `<nav class="pdf-page-links" aria-label="${label}">${[{ id: 'site-home', title: 'Home' }, ...websitePages]
+    .map((page) => `<a href="${pageHref(page.id)}"${offline ? '' : ' data-page-link'}${page.id === (currentPdfPage?.id ?? 'site-home') ? ' aria-current="page"' : ''}>${escapeHtml(page.title)}</a>`).join('')}</nav>` : ''
+  const content = offline ? (currentPdfPage ? renderPdfPage(currentPdfPage) : home) : websitePages.length
+    ? `<div id="site-home" data-website-page>${home}</div>${websitePages.map((page) => `<section id="${page.id}" data-website-page hidden>${renderPdfPage(page)}</section>`).join('')}`
+    : home
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${currentPdfPage ? escapeHtml(currentPdfPage.title) + ' | ' : ''}${name}</title>
 ${offline ? '' : `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fontQuery}&amp;display=swap">`}
 <style>
 :root{--bg:${colors.bg};--panel:${colors.panel};--text:${colors.fg};--accent:${accent};--link:${linkColor};--on-accent:${buttonText};--display:'${display}',${fonts[display]};--body:'${body}',${fonts[body]}}
@@ -485,6 +720,25 @@ footer{padding:2rem 0;border-top:1px solid color-mix(in srgb,var(--text) 25%,tra
 .work-list .work:not(.reels){grid-template-columns:1fr}
 .work-list .work:not(.reels) figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;margin:0}
 .work-list .work:not(.reels) img{aspect-ratio:1}
+:is(.work-single,.work-pairs,.work-triples,.work-mosaic,.work-masonry) .work:not(.reels) figure{display:block;margin:0}
+.work-single .work:not(.reels){grid-template-columns:minmax(0,1fr)}
+:is(.work-pairs,.work-mosaic) .work:not(.reels){grid-template-columns:repeat(2,minmax(0,1fr))}
+.work-triples .work:not(.reels){grid-template-columns:repeat(3,minmax(0,1fr))}
+.work-mosaic .work:not(.reels) figure:first-child{grid-column:1/-1}
+.work-mosaic .work:not(.reels) figure:first-child .frame img{aspect-ratio:16/9}
+.work-masonry .work:not(.reels){display:block;columns:3 12rem;column-gap:1rem}
+.work-masonry .work:not(.reels) figure{break-inside:avoid;margin-bottom:1rem}
+.work-masonry.work-ratio-layout .work:not(.reels) .frame img{aspect-ratio:auto}
+@media(max-width:560px){:is(.work-pairs,.work-triples,.work-mosaic) .work:not(.reels){grid-template-columns:minmax(0,1fr)}}
+.work-ratio-natural{--photo-ratio:auto}.work-ratio-square{--photo-ratio:1}.work-ratio-portrait{--photo-ratio:4/5}.work-ratio-tall{--photo-ratio:2/3}
+.work-ratio-landscape{--photo-ratio:3/2}.work-ratio-wide{--photo-ratio:16/9}.work-ratio-classic{--photo-ratio:4/3}
+body[class*="work-ratio-"]:not(.work-ratio-layout) .work:not(.reels) figure .frame img{aspect-ratio:var(--photo-ratio)}
+:is(.work-fit-top,.work-fit-bottom,.work-fit-left,.work-fit-right) .work:not(.reels) .frame img{object-fit:cover}
+.work-fit-top .work:not(.reels) .frame img{object-position:top}.work-fit-bottom .work:not(.reels) .frame img{object-position:bottom}
+.work-fit-left .work:not(.reels) .frame img{object-position:left}.work-fit-right .work:not(.reels) .frame img{object-position:right}
+.work-fit-scale-down .work:not(.reels) .frame img{object-fit:scale-down}
+.corners-subtle{--card-radius:.3rem}.corners-soft{--card-radius:.75rem}.corners-pill{--card-radius:2rem}
+:is(.corners-subtle,.corners-soft,.corners-pill) :is(.work figure,.hero-art,.contact-panel,.product-grid article){border-radius:var(--card-radius);overflow:hidden}
 .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));align-items:start;gap:1rem;margin-top:1.5rem}
 .product-grid article{min-width:0;background:var(--panel);border-radius:1rem;overflow:hidden}
 .product-image img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
@@ -523,7 +777,7 @@ footer{padding:2rem 0;border-top:1px solid color-mix(in srgb,var(--text) 25%,tra
 .pdf-pages img{display:block;width:100%;height:auto;aspect-ratio:auto;border-radius:clamp(.35rem,1vw,.75rem)}
 .pdf-pages figcaption{padding:.55rem 0 0;border:0;text-align:center}
 .pdf-about{text-align:center}
-.pdf-about > p{max-width:62ch;margin:1.25rem auto 0;font-size:clamp(1rem,2vw,1.18rem)}
+.pdf-about .about-copy{font-size:clamp(1rem,2vw,1.18rem)}.pdf-about .about-copy > p{max-width:62ch;margin:1.25rem auto 0}
 .about-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:clamp(1.25rem,4vw,2.5rem) auto 0;max-width:64rem;text-align:start}
 .about-notes > div{padding:clamp(.9rem,2.4vw,1.5rem);background:color-mix(in srgb,var(--panel) 55%,var(--bg));border-radius:.75rem;overflow-wrap:anywhere}
 .about-notes dt{font-weight:700}.about-notes dd{margin:.35rem 0 0}
@@ -543,20 +797,59 @@ ${sample ? `
 .sample-work figcaption span{display:block;margin-top:.25rem;font-size:.83rem}
 @media(max-width:550px){.sample-preview .work.sample-work{grid-template-columns:1fr}.sample-art{aspect-ratio:2/1}}
 ` : ''}
-.back-to-top{display:flex;justify-content:flex-end;padding:1rem 0 1.5rem}
-.back-to-top .action{display:inline-flex;align-items:center;gap:.5rem;min-height:44px}
+.page-end{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem 1rem;clear:both}
+.page-end:has(.pdf-page-links){margin-top:clamp(1.5rem,4vw,3rem);padding:.9rem 0 1.25rem;border-top:1px solid color-mix(in srgb,var(--text) 22%,transparent)}
+.back-to-top{margin-inline-start:auto}
+.page-end:not(:has(.pdf-page-links)) .back-to-top{margin-block:.6rem 1.25rem}
+.back-to-top[hidden]{display:none}
+.pdf-page-links{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.35rem;min-width:0;margin:1rem 0}
+.pdf-page-links a,.back-to-top .action{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;max-width:100%;padding:.45rem .9rem;border:1px solid transparent;border-radius:999px;font-size:.875rem;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+.pdf-page-links a:hover,.back-to-top .action:hover{background:var(--panel)}
+.pdf-page-links a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+.back-to-top .action{background:var(--bg);border-color:var(--accent)}
+.page-end .pdf-page-links{margin:0}
+.pdf-page-heading{max-width:64rem;margin:clamp(1rem,3vw,2rem) auto 0;padding:clamp(1.5rem,5vw,3.5rem) clamp(1rem,4vw,3rem);text-align:center;border:1px solid color-mix(in srgb,var(--text) 18%,var(--bg));border-radius:clamp(.6rem,1.6vw,1.15rem);background:radial-gradient(ellipse at top,color-mix(in srgb,var(--accent) 9%,var(--panel)),transparent 72%),color-mix(in srgb,var(--panel) 48%,var(--bg))}
+.pdf-page-heading + .pdf-pages{margin-top:clamp(.8rem,2vw,1.5rem)}
+.pdf-page-title{max-width:24ch;margin-inline:auto;color:var(--text);font-size:clamp(2rem,5.8vw,4.25rem);line-height:1.12;text-wrap:balance}
+[data-website-page][hidden]{display:none}
+.section-image{width:100%;margin-top:1rem}.section-image img{display:block;width:100%;height:auto;border-radius:.6rem}
+.section-image.image-small{max-width:20rem}.section-image.image-medium{max-width:36rem}
+.image-align-left{margin-right:auto}.image-align-center{margin-inline:auto}.image-align-right{margin-left:auto}
+.section-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,4vw,2.5rem);align-items:center}
+.section-pair.image-last .section-image{grid-column:2;grid-row:1}.section-pair.image-last p{grid-column:1;grid-row:1}
+@media(max-width:620px){.section-pair{grid-template-columns:minmax(0,1fr);gap:.5rem}.section-pair.image-last .section-image,.section-pair.image-last p{grid-area:auto}}
 </style></head><body class="${classes}"><main id="top" tabindex="-1">
-<header><strong>${name}</strong><nav aria-label="Portfolio navigation">${about ? '<a href="#about">About</a>' : ''}${products ? '<a href="#products">Products</a>' : ''}${services ? '<a href="#services">Services</a>' : ''}${focus ? '<a href="#focus">Explore</a>' : ''}${photos.length || sample ? '<a href="#work">Work</a>' : ''}${clips.length ? '<a href="#reels">Reels</a>' : ''}${contactActions ? '<a href="#contact">Contact</a>' : ''}</nav></header>
-${heroCopy || heroVisual ? `<section class="hero">${heroCopy}${heroVisual}</section>` : ''}
-${about}
-${portfolio.goal === 'work' ? '' : products}
-${services}
-${focus}
-${portfolio.design === 'athlete' || portfolio.design === 'creator' ? reels + gallery : gallery + reels}
-${portfolio.goal === 'work' ? products : ''}
-${resume}
-${contact}
-${link ? `<footer><strong>${name}</strong><nav aria-label="Profile links">${!contact ? instagramMessage : ''}${profileLink}</nav></footer>` : ''}
-<div class="back-to-top"><a class="action" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
+<header><strong${textStyle('name')}>${name}</strong><nav aria-label="Portfolio navigation">${orderedSections.filter((id) => Object.hasOwn(navigation, id) && navigation[id])
+  .map((id) => `<a href="${escapeHtml(sectionHref(id))}">${escapeHtml(navigation[id])}</a>`).join('')}</nav></header>
+${pagesMenu('Website pages')}
+${content}
+${link ? `<footer><strong${textStyle('name')}>${name}</strong><nav aria-label="Profile links">${!contact ? instagramMessage : ''}${profileLink}</nav></footer>` : ''}
+<div class="page-end">${pagesMenu('Footer pages')}
+<div class="back-to-top" hidden><a class="action" href="#top">Back to top <span aria-hidden="true">↑</span></a></div></div>
 </main><script>${portfolioScript}</script></body></html>`
+  return { html, websitePages, sectionIds: orderedSections, sectionTitles: {
+    work: labels.work, reels: labels.motion, contact: labels.contact, focus: 'Explore by topic',
+  } as Record<string, string> }
+}
+
+export const sectionLabels = { about: 'About', products: 'Products', services: 'Services', focus: 'Topics', work: 'Work gallery', reels: 'Videos', ...resumeSections, contact: 'Contact' } as const
+
+export function hiddenWebsiteSections(portfolio: Portfolio) {
+  return (portfolio.hiddenSections ?? []).flatMap((id) => id === 'resume' ? Object.keys(resumeSections) : [id])
+}
+
+export function websiteSectionOrder(portfolio: Portfolio, includeHidden = false) {
+  const hidden = hiddenWebsiteSections(portfolio)
+  return [...new Set([...(portfolio.sectionOrder ?? []), ...defaultSectionOrder(portfolio), ...(portfolio.customSections ?? []).map((item) => item.id)]
+    .flatMap((id) => id === 'resume' ? Object.keys(resumeSections) : [id]))]
+    .filter((id) => includeHidden || !hidden.includes(id))
+}
+
+export function defaultSectionOrder(portfolio: Portfolio): string[] {
+  const motionFirst = portfolio.design === 'athlete' || portfolio.design === 'creator'
+  return [
+    'about', ...(portfolio.goal === 'work' ? [] : ['products']), 'services', 'focus',
+    ...(motionFirst ? ['reels', 'work'] : ['work', 'reels']),
+    ...(portfolio.goal === 'work' ? ['products'] : []), 'resume', 'contact',
+  ]
 }
