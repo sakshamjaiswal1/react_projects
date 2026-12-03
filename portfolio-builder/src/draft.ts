@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Portfolio } from './portfolio'
+import type { CanvasDraft } from './CanvasEditor'
 
 export type EditorStep = 'type' | 'start' | 'goal' | 'details' | 'design' | 'media' | 'products' | 'review'
 
 export type Draft = {
+  projectId?: string
+  canvasDraft?: CanvasDraft
   step?: EditorStep
   portfolio: Portfolio
   profileLink: string
@@ -38,13 +41,23 @@ async function storedDraft() {
   })
 }
 
-async function saveDraft(draft: Draft) {
+export async function saveDraft(draft: Draft) {
   const db = await openDraftDatabase()
   return new Promise<void>((resolve, reject) => {
     const transaction = db.transaction('drafts', 'readwrite')
     transaction.oncomplete = () => resolve()
     transaction.onabort = () => reject(transaction.error)
     transaction.objectStore('drafts').put(draft, 'current')
+    if (draft.projectId) transaction.objectStore('drafts').put(draft, 'project:' + draft.projectId)
+  })
+}
+
+export async function listProjects() {
+  const db = await openDraftDatabase()
+  return new Promise<Draft[]>((resolve, reject) => {
+    const request = db.transaction('drafts', 'readonly').objectStore('drafts').getAll(IDBKeyRange.bound('project:', 'project:\uffff'))
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
   })
 }
 
